@@ -1,26 +1,31 @@
 class Solution {
-public:
-    string longestPalindrome(string s) {
-        int start = 0, maxlength = 0;
-        
-        for (int i = 0; i < s.length(); i++) {
-            expand(s, i, i, start, maxlength);     // Odd length palindromes
-            expand(s, i, i + 1, start, maxlength); // Even length palindromes
+private:
+    void expand(const string& s, int left, int right, int& bestStart, int& bestLen) {
+        int n = static_cast<int>(s.size());
+        while (left >= 0 && right < n && s[left] == s[right]) {
+            int currLen = right - left + 1;
+            if (currLen > bestLen) {
+                bestStart = left;
+                bestLen = currLen;
+            }
+            --left;
+            ++right;
         }
-        
-        return s.substr(start, maxlength);
     }
 
-private:
-    void expand(const string &s, int left, int right, int &start, int &maxlength) {
-        while (left >= 0 && right < s.length() && s[left] == s[right]) {
-            int clen = right - left + 1;
-            if (clen > maxlength) {
-                maxlength = clen;
-                start = left;
-            }
-            left--;
-            right++;
+public:
+    string longestPalindrome(string s) {
+        int n = static_cast<int>(s.size());
+        if (n == 0) return "";
+
+        int bestStart = 0;
+        int bestLen = 1;
+
+        for (int i = 0; i < n; ++i) {
+            expand(s, i, i, bestStart, bestLen);     // odd-length palindromes
+            expand(s, i, i + 1, bestStart, bestLen); // even-length palindromes
         }
+
+        return s.substr(bestStart, bestLen);
     }
 };
